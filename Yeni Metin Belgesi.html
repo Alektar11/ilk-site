@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Canlı Süper Lig Puan Durumu</title>
+  <style>
+    body { margin:0; background:#111; color:#eee; font-family:sans-serif; }
+    header { background:#026f9e; padding:16px; text-align:center; font-size:24px; color:#fff; }
+    .info { text-align:right; padding:0 20px; font-size:14px; color:#aaa; }
+    table { width:100%; border-collapse:collapse; margin:20px auto; max-width:800px; }
+    th, td { border:1px solid #333; padding:8px; text-align:center; }
+    th { background:#026f9e; color:#fff; }
+    td.team { text-align:left; }
+    td.logo img { width:24px; height:24px; vertical-align:middle; margin-right:8px; }
+    @media(max-width:600px) {
+      th,td { padding:6px; font-size:14px; }
+      header { font-size:20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>🏆 Süper Lig Canlı Puan Durumu</header>
+  <div class="info" id="updated">Yükleniyor...</div>
+  <table id="puanTablo">
+    <thead>
+      <tr>
+        <th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th>
+        <th>M</th><th>A</th><th>Y</th><th>Av</th><th>Puan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td colspan="10">Veriler yükleniyor...</td></tr>
+    </tbody>
+  </table>
+
+<script>
+  async function puanGetir(){
+    try {
+      const res = await fetch('https://api.teknikzeka.net/tffpuandurumu/api.php');
+      const data = await res.json();
+      if(data.status !== 'success') throw new Error(data.message);
+      document.getElementById('updated').textContent = 'Son Güncelleme: ' + data.last_updated;
+      const tbody = document.querySelector('#puanTablo tbody');
+      tbody.innerHTML = '';
+      data.standings.forEach(team => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${team.position}</td>
+          <td class="team logo">${team.logo
+            ? `<img src="${team.logo}" alt="">`
+            : ''}${team.name}</td>
+          <td>${team.stats.played}</td>
+          <td>${team.stats.won}</td>
+          <td>${team.stats.drawn}</td>
+          <td>${team.stats.lost}</td>
+          <td>${team.stats.goals_for}</td>
+          <td>${team.stats.goals_against}</td>
+          <td>${team.stats.goal_diff}</td>
+          <td><strong>${team.stats.points}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (e) {
+      document.getElementById('updated').textContent = 'Puan tablosu yüklenemedi';
+      document.querySelector('#puanTablo tbody').innerHTML = '<tr><td colspan="10">Hata oluştu.</td></tr>';
+      console.error(e);
+    }
+  }
+
+  puanGetir();
+  setInterval(puanGetir, 10 * 60 * 1000); // 10 dakikada bir güncelle
+</script>
+</body>
+</html>
